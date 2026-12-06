@@ -43,7 +43,7 @@ docker compose -f jenkins/docker-compose.yml up -d --build
 
 Write-Host ''
 Write-Host 'Listo:' -ForegroundColor Green
-Write-Host '  Jenkins     http://localhost:8080  (usuario admin)'
+Write-Host '  Jenkins     http://localhost:8081  (usuario admin)'
 Write-Host '  Grafana     http://localhost:3000  (usuario admin)'
 Write-Host '  Prometheus  http://localhost:9090'
 Write-Host '  App         http://localhost:8088  (después del primer build de Jenkins)'

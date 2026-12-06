@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-local.ps1
 
 | Servicio | URL |
 |---|---|
-| Jenkins | http://localhost:8080 |
+| Jenkins | http://localhost:8081 |
 | Aplicación | http://localhost:8088 |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |

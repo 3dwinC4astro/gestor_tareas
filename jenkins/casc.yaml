@@ -18,7 +18,7 @@ security:
 
 unclassified:
   location:
-    url: http://localhost:8080/
+    url: http://localhost:8081/
 
 # Job de CD creado automáticamente: revisa GitHub cada 2 minutos y despliega si hay cambios
 jobs:

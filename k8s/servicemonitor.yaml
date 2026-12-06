@@ -1,0 +1,16 @@
+# Le dice a Prometheus que recoja las métricas de /metrics cada 15 segundos
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: gestor-tareas
+  namespace: gestor
+  labels:
+    app: gestor-tareas
+spec:
+  selector:
+    matchLabels:
+      app: gestor-tareas
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

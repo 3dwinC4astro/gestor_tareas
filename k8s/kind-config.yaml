@@ -1,0 +1,14 @@
+# Clúster local de Kubernetes con kind.
+# Los puertos NodePort quedan publicados en localhost.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: devops
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # aplicación
+        hostPort: 8088
+      - containerPort: 30300   # Grafana
+        hostPort: 3000
+      - containerPort: 30090   # Prometheus
+        hostPort: 9090

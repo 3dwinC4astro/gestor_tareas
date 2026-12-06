@@ -1,0 +1,62 @@
+# Alertas básicas de la aplicación (se ven en Grafana > Alerting y en Prometheus > Alerts)
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gestor-tareas-alertas
+  namespace: gestor
+  labels:
+    app: gestor-tareas
+spec:
+  groups:
+    - name: gestor-tareas
+      rules:
+        - alert: GestorTareasCaido
+          expr: sum(up{namespace="gestor", service="gestor-tareas"}) < 1 or absent(up{namespace="gestor", service="gestor-tareas"})
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "El gestor de tareas no responde"
+            description: "Prometheus no puede leer /metrics de ningún pod desde hace 1 minuto."
+
+        - alert: GestorTareasPocasReplicas
+          expr: kube_deployment_status_replicas_available{namespace="gestor", deployment="gestor-tareas"} < 2
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Menos de 2 réplicas disponibles"
+            description: "Solo hay {{ $value }} réplica(s) disponibles del gestor de tareas."
+
+        - alert: GestorTareasCPUAlta
+          expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="gestor", container="app"}[2m])) > 0.2
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CPU alta en {{ $labels.pod }}"
+            description: "El pod usa más del 80% de su límite de CPU (250m)."
+
+        - alert: GestorTareasMemoriaAlta
+          expr: sum by (pod) (container_memory_working_set_bytes{namespace="gestor", container="app"}) > 100 * 1024 * 1024
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Memoria alta en {{ $labels.pod }}"
+            description: "El pod usa más de 100 MiB (límite 128 MiB)."
+
+        - alert: GestorTareasErrores5xx
+          expr: sum(rate(http_requests_total{namespace="gestor", status=~"5.."}[5m])) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "La aplicación está respondiendo errores 5xx"
+
+        - alert: GestorTareasReinicios
+          expr: increase(kube_pod_container_status_restarts_total{namespace="gestor"}[10m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "El pod {{ $labels.pod }} se reinició varias veces"

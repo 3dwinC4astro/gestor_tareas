@@ -1,0 +1,47 @@
+# Configuración de Jenkins como código (JCasC)
+jenkins:
+  systemMessage: "Jenkins - CD del Gestor de tareas (laboratorio DevOps)"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${JENKINS_ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+
+unclassified:
+  location:
+    url: http://localhost:8080/
+
+# Job de CD creado automáticamente: revisa GitHub cada 2 minutos y despliega si hay cambios
+jobs:
+  - script: >
+      pipelineJob('gestor-tareas-cd') {
+        description('CD: pruebas, build de imagen y despliegue en Kubernetes (kind)')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/2 * * * *') }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/3dwinC4astro/gestor_tareas.git') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }

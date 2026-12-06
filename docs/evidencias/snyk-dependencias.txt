@@ -1,0 +1,30 @@
+Testing  (package-lock.json) ...
+
+Tested 72 dependencies for known issues, found 0 issues, 0 vulnerable paths.
+
+Open Security issues: 0
+
+╭───────────────────────────────────────────────────────╮
+│ Test Summary                                          │
+│                                                       │
+│   Organization:                                       │
+│   Test type:         Software Composition Analysis    │
+│   Project name:      gestor-tareas                    │
+│   Project path:      /github/workspace                │
+│   Target file:       package-lock.json                │
+│                                                       │
+│   Total security issues: 0                            │
+╰───────────────────────────────────────────────────────╯
+
+
+💡 Tip
+
+   You are currently viewing results with --severity-threshold applied.
+   To view all issues, remove the --severity-threshold flag            
+                                                                       
+
+💡 Tip
+
+   To view ignored issues, use the --include-ignores option.
+                                                            
+

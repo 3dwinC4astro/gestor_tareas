@@ -1,0 +1,46 @@
+# Valores para el chart prometheus-community/kube-prometheus-stack
+# Instala Prometheus, Grafana, Alertmanager, kube-state-metrics y node-exporter.
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090
+  prometheusSpec:
+    scrapeInterval: 15s
+    retention: 2d
+    # Permite que Prometheus lea ServiceMonitors y reglas de cualquier namespace (ej: gestor)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30300
+  # La contraseña de admin se pasa desde el script (no se guarda en el repo)
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  defaultDashboardsTimezone: browser
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        memory: 64Mi
+
+# En kind estos componentes no exponen métricas y generarían alertas falsas
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

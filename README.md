@@ -1,75 +1,40 @@
 # gestor_tareas
 
-Gestor de tareas sencillo (API REST en Node.js/Express + página web) que uso como aplicación base para el laboratorio de **Fundamentos de DevOps**: pipeline CI/CD con seguridad y monitoreo.
+Gestor de tareas en Node.js + Express para el laboratorio de Fundamentos de DevOps (pipeline CI/CD con seguridad y monitoreo).
 
-**Autor:** Edwin Geovany Castro Rosero
+Edwin Geovany Castro Rosero
 
-![CI](https://github.com/3dwinC4astro/gestor_tareas/actions/workflows/ci.yml/badge.svg)
+## Contenido
 
-## Arquitectura del pipeline
+- `src/`, `public/`, `tests/`: código de la aplicación y pruebas (Jest)
+- `Dockerfile`: imagen de la app
+- `.github/workflows/ci.yml`: CI con GitHub Actions (pruebas, SonarCloud, Snyk, build de imagen)
+- `Jenkinsfile`: CD con Jenkins (build y despliegue en Kubernetes)
+- `jenkins/`: Jenkins en Docker
+- `k8s/`: manifiestos de Kubernetes y alertas
+- `monitoring/`: configuración de Prometheus/Grafana y dashboard
+- `scripts/`: scripts para montar el entorno y generar tráfico
+- `docs/`: documento del laboratorio y capturas
+
+## Ejecutar
 
 ```
- git push ──► GitHub Actions (CI)                         Jenkins (CD, local)
-              ├─ npm ci + pruebas (Jest) + cobertura       ├─ Checkout desde GitHub (poll cada 2 min)
-              ├─ SonarCloud (análisis estático)            ├─ Pruebas (docker build --target test)
-              ├─ Snyk (dependencias) → GitHub Security     ├─ Build de la imagen
-              └─ Build Docker + Snyk Container             ├─ kind load (imagen al clúster)
-                                                           ├─ kubectl apply + rollout
-                                                           └─ Smoke test /health (rollback si falla)
-                                                                     │
-                                Kubernetes (kind) ◄──────────────────┘
-                                ├─ namespace gestor: 2 réplicas de la app
-                                └─ namespace monitoring: Prometheus ─► Grafana (dashboard + alertas)
-```
-
-## Estructura del repositorio
-
-| Ruta | Contenido |
-|---|---|
-| `src/`, `public/`, `tests/` | Código de la app, página web y pruebas |
-| `Dockerfile` | Imagen multi-etapa (deps → test → runtime sin root) |
-| `.github/workflows/ci.yml` | Pipeline de CI en GitHub Actions |
-| `sonar-project.properties` | Configuración de SonarCloud |
-| `Jenkinsfile` | Pipeline de CD |
-| `jenkins/` | Jenkins en Docker con configuración como código (JCasC) |
-| `k8s/` | Manifiestos de Kubernetes, ServiceMonitor y alertas (PrometheusRule) |
-| `monitoring/` | Valores de Helm de Prometheus/Grafana y dashboard |
-| `scripts/` | Montaje del entorno local y generador de tráfico |
-| `docs/` | Documento técnico, informe de seguridad y evidencias |
-
-## Endpoints
-
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/` | Página web |
-| GET | `/api/tareas` | Lista de tareas |
-| POST | `/api/tareas` | Crear `{ "titulo": "..." }` |
-| PUT | `/api/tareas/:id` | Actualizar `{ "titulo"?, "completada"? }` |
-| DELETE | `/api/tareas/:id` | Eliminar |
-| GET | `/health` | Estado (probes de Kubernetes) |
-| GET | `/metrics` | Métricas para Prometheus |
-
-## Cómo ejecutarlo
-
-Local:
-
-```bash
 npm install
 npm test
-npm start          # http://localhost:3000
+npm start
 ```
 
-Entorno completo (requiere Docker Desktop, kind, kubectl y helm):
+La app queda en http://localhost:3000
 
-```powershell
+Para montar todo el entorno (kind, Prometheus, Grafana y Jenkins):
+
+```
 powershell -ExecutionPolicy Bypass -File scripts\setup-local.ps1
 ```
 
-| Servicio | URL |
-|---|---|
-| Jenkins | http://localhost:8081 |
-| Aplicación | http://localhost:8088 |
-| Grafana | http://localhost:3000 |
-| Prometheus | http://localhost:9090 |
+- Jenkins: http://localhost:8081
+- App en Kubernetes: http://localhost:8088
+- Grafana: http://localhost:3000
+- Prometheus: http://localhost:9090
 
-Secrets necesarios en GitHub (*Settings → Secrets and variables → Actions*): `SONAR_TOKEN` y `SNYK_TOKEN`.
+En GitHub hay que crear los secrets `SONAR_TOKEN` y `SNYK_TOKEN`.

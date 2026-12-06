@@ -37,7 +37,7 @@ kubectl -n monitoring create configmap dashboard-gestor-tareas `
 kubectl -n monitoring label configmap dashboard-gestor-tareas grafana_dashboard=1 --overwrite
 
 Write-Host '== 3. Jenkins ==' -ForegroundColor Cyan
-kind get kubeconfig --internal --name devops | Set-Content -NoNewline jenkins/kubeconfig
+kind get kubeconfig --internal --name devops | Set-Content jenkins/kubeconfig
 $env:JENKINS_ADMIN_PASSWORD = $cfg.JENKINS_ADMIN_PASSWORD
 docker compose -f jenkins/docker-compose.yml up -d --build
 

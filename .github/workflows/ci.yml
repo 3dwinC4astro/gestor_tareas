@@ -1,0 +1,132 @@
+name: CI - Gestor de tareas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write   # para subir el resultado de Snyk a la pestaña Security
+
+jobs:
+  # 1. Instalar, probar y medir cobertura
+  test:
+    name: Build y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # SonarCloud necesita el historial completo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Guardar reporte de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+
+  # 2. Análisis estático de código con SonarCloud (SonarQube en la nube)
+  sonarqube:
+    name: SonarQube (SonarCloud)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+      - name: Análisis SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # 3. Vulnerabilidades en dependencias con Snyk
+  snyk:
+    name: Snyk - dependencias
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Snyk test (falla si hay vulnerabilidades altas o críticas)
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --severity-threshold=high --sarif-file-output=snyk.sarif --json-file-output=snyk-deps.json
+
+      - name: Snyk monitor (publica el proyecto en el dashboard de Snyk)
+        if: github.ref == 'refs/heads/main'
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: monitor
+
+      - name: Subir resultados a GitHub Security
+        if: always() && hashFiles('snyk.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: snyk.sarif
+          category: snyk-dependencias
+
+      - name: Guardar reporte de Snyk
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snyk-reporte
+          path: snyk-deps.json
+          if-no-files-found: ignore
+
+  # 4. Construir la imagen Docker y revisarla con Snyk Container
+  docker:
+    name: Imagen Docker + Snyk Container
+    needs: [sonarqube, snyk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -t gestor-tareas:${{ github.sha }} .
+
+      - name: Probar que la imagen arranca
+        run: |
+          docker run -d --name prueba -p 3000:3000 gestor-tareas:${{ github.sha }}
+          sleep 5
+          curl -fsS http://localhost:3000/health
+          docker rm -f prueba
+
+      - name: Snyk container test
+        uses: snyk/actions/docker@master
+        continue-on-error: true      # informativo: las fallas de la imagen base se reportan, no bloquean
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: gestor-tareas:${{ github.sha }}
+          args: --file=Dockerfile --severity-threshold=high --json-file-output=snyk-container.json
+
+      - name: Guardar reporte de Snyk Container
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snyk-container-reporte
+          path: snyk-container.json
+          if-no-files-found: ignore

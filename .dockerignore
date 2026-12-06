@@ -1,0 +1,11 @@
+node_modules
+coverage
+.git
+.github
+jenkins
+k8s
+monitoring
+docs
+scripts
+*.md
+.local-secrets.txt

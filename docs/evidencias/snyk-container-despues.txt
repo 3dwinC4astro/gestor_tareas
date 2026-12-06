@@ -1,0 +1,41 @@
+with:
+  image: gestor-tareas:102a30bfac8875da3e12236c5e888f49b8d52195
+  args: --file=Dockerfile --severity-threshold=high --json-file-output=snyk-container.json
+  command: test
+  json: false
+  sarif: true
+env:
+
+Testing gestor-tareas:102a30bfac8875da3e12236c5e888f49b8d52195...
+
+Organization:      3dwinc4astro
+Package manager:   apk
+Target file:       Dockerfile
+Project name:      docker-image|gestor-tareas
+Docker image:      gestor-tareas:102a30bfac8875da3e12236c5e888f49b8d52195
+Platform:          linux/amd64
+Target OS:         Alpine Linux v3.25
+Base image:        node:22-alpine
+Licenses:          enabled
+
+✔ Tested 19 dependencies for known issues, no vulnerable paths found.
+
+-------------------------------------------------------
+
+Testing gestor-tareas:102a30bfac8875da3e12236c5e888f49b8d52195...
+
+Organization:      3dwinc4astro
+Package manager:   npm
+Target file:       /app/package.json
+Project name:      gestor-tareas
+Docker image:      gestor-tareas:102a30bfac8875da3e12236c5e888f49b8d52195
+Target OS:         Alpine Linux v3.25
+Licenses:          enabled
+
+✔ Tested 72 dependencies for known issues, no vulnerable paths found.
+
+
+Tested 2 projects, no vulnerable paths were found.
+
+
+

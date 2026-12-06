@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.scannerwork/
+*.log
+.env
+.local-secrets.txt
+jenkins/kubeconfig
+snyk*.json
+snyk*.sarif
